@@ -223,7 +223,9 @@ pub fn show(ui: &mut Ui, view: &mut PanelView<'_>) -> Option<PanelAction> {
                     );
                 }
                 for note in notes {
-                    if let Some(result) = note_row(ui, note, 0, selected_note, view.ctx_menu, &mut row_hovered) {
+                    if let Some(result) =
+                        note_row(ui, note, 0, selected_note, view.ctx_menu, &mut row_hovered)
+                    {
                         action = Some(result);
                     }
                 }
@@ -238,7 +240,9 @@ pub fn show(ui: &mut Ui, view: &mut PanelView<'_>) -> Option<PanelAction> {
                 // vault 根目录下的散装笔记排在最前。
                 if let Some(root_notes) = by_parent.get("") {
                     for note in root_notes {
-                        if let Some(result) = note_row(ui, note, 0, selected_note, view.ctx_menu, &mut row_hovered) {
+                        if let Some(result) =
+                            note_row(ui, note, 0, selected_note, view.ctx_menu, &mut row_hovered)
+                        {
                             action = Some(result);
                         }
                     }
@@ -296,9 +300,7 @@ pub fn show(ui: &mut Ui, view: &mut PanelView<'_>) -> Option<PanelAction> {
         egui::pos2(available.min.x, bottom_top),
         egui::Vec2::new(available.width(), BOTTOM_BLOCK_HEIGHT),
     );
-    ui.scope_builder(
-        egui::UiBuilder::new().max_rect(block_rect),
-        |ui| {
+    ui.scope_builder(egui::UiBuilder::new().max_rect(block_rect), |ui| {
         // 关键：块内竖向间距必须为 0，否则每两个元素之间会额外插入 item_spacing.y，
         // 累积几像素后整块高度超过 BOTTOM_BLOCK_HEIGHT，Git 行被顶出窗口底边。
         ui.spacing_mut().item_spacing.y = 0.0;
@@ -315,8 +317,7 @@ pub fn show(ui: &mut Ui, view: &mut PanelView<'_>) -> Option<PanelAction> {
             ui.horizontal_centered(|ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
                 // 分支图标单独占 12px 槽位，避免与文字重叠。
-                let (icon_rect, _) =
-                    ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
+                let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
                 icons::paint_centered(
                     ui,
                     Icon::Branch,
@@ -396,12 +397,10 @@ fn show_new_category_dialog(
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| "当前分类".to_owned());
 
-    let (confirm, close) = crate::ui::dialogs::show_modal(
-        ctx,
-        "deskmd_new_category",
-        Vec2::new(280.0, 168.0),
-        |ui| crate::ui::dialogs::new_category_ui(ui, dialog, &parent_label),
-    );
+    let (confirm, close) =
+        crate::ui::dialogs::show_modal(ctx, "deskmd_new_category", Vec2::new(280.0, 168.0), |ui| {
+            crate::ui::dialogs::new_category_ui(ui, dialog, &parent_label)
+        });
 
     if confirm && !dialog.value.trim().is_empty() {
         *action = Some(PanelAction::CreateCategory {
@@ -508,7 +507,12 @@ fn selectable_row(ui: &mut Ui, label: &str, selected: bool, icon: Option<Icon>) 
 }
 
 /// 行右键：记录目标与鼠标位置，菜单在帧末统一绘制。
-fn open_context_menu(ui: &Ui, response: &egui::Response, target: CtxTarget, menu: &mut Option<CtxMenuState>) {
+fn open_context_menu(
+    ui: &Ui,
+    response: &egui::Response,
+    target: CtxTarget,
+    menu: &mut Option<CtxMenuState>,
+) {
     if response.secondary_clicked() {
         let pos = ui
             .ctx()
@@ -546,7 +550,12 @@ fn show_context_menu(ctx: &egui::Context, menu: &mut Option<CtxMenuState>) -> Op
     let new_dir = new_dir_of(&state.target);
     let can_delete = !matches!(state.target, CtxTarget::Blank);
     let mut items: Vec<Option<(Icon, &'static str, Color32, MenuKind)>> = vec![
-        Some((Icon::Note, "新建文档", theme::TEXT_PRIMARY, MenuKind::NewNote)),
+        Some((
+            Icon::Note,
+            "新建文档",
+            theme::TEXT_PRIMARY,
+            MenuKind::NewNote,
+        )),
         Some((
             Icon::Folder,
             "新建文件夹",
@@ -556,7 +565,12 @@ fn show_context_menu(ctx: &egui::Context, menu: &mut Option<CtxMenuState>) -> Op
     ];
     if can_delete {
         items.push(None);
-        items.push(Some((Icon::Trash, "删除", theme::MAC_RED, MenuKind::Delete)));
+        items.push(Some((
+            Icon::Trash,
+            "删除",
+            theme::MAC_RED,
+            MenuKind::Delete,
+        )));
     }
 
     // 位置夹到可视区域内，避免贴边被裁。
@@ -571,8 +585,16 @@ fn show_context_menu(ctx: &egui::Context, menu: &mut Option<CtxMenuState>) -> Op
         .sum();
     let total_h = items_h + CTX_MENU_PADDING * 2.0 + 2.0;
     let pos = Pos2::new(
-        state.pos.x.min(screen.right() - total_w - 4.0).max(screen.left() + 4.0),
-        state.pos.y.min(screen.bottom() - total_h - 4.0).max(screen.top() + 4.0),
+        state
+            .pos
+            .x
+            .min(screen.right() - total_w - 4.0)
+            .max(screen.left() + 4.0),
+        state
+            .pos
+            .y
+            .min(screen.bottom() - total_h - 4.0)
+            .max(screen.top() + 4.0),
     );
 
     let area = egui::Area::new(egui::Id::new("deskmd_ctx_menu"))
@@ -639,9 +661,7 @@ fn show_context_menu(ctx: &egui::Context, menu: &mut Option<CtxMenuState>) -> Op
                                 MenuKind::NewNote => PanelAction::NewNoteIn(new_dir.clone()),
                                 MenuKind::NewFolder => PanelAction::NewCategoryIn(new_dir.clone()),
                                 MenuKind::Delete => match &state.target {
-                                    CtxTarget::Note(rel) => {
-                                        PanelAction::DeleteNote(rel.clone())
-                                    }
+                                    CtxTarget::Note(rel) => PanelAction::DeleteNote(rel.clone()),
                                     CtxTarget::Category(rel) => {
                                         PanelAction::DeleteCategory(rel.clone())
                                     }
@@ -657,9 +677,7 @@ fn show_context_menu(ctx: &egui::Context, menu: &mut Option<CtxMenuState>) -> Op
     let rect = area.response.rect;
     let left_press = ctx.input(|i| i.pointer.button_pressed(egui::PointerButton::Primary));
     let escaped = ctx.input(|i| i.key_pressed(egui::Key::Escape));
-    let outside = ctx
-        .pointer_interact_pos()
-        .is_none_or(|p| !rect.contains(p));
+    let outside = ctx.pointer_interact_pos().is_none_or(|p| !rect.contains(p));
     if action.is_some() || escaped || (left_press && outside) {
         *menu = None;
     }
@@ -696,6 +714,7 @@ fn note_row(
 
 /// 统一树递归渲染：目录行（chevron + 文件夹图标 + 名称），
 /// 展开后就地先列出该目录下的笔记，再递归子目录。
+#[allow(clippy::too_many_arguments)]
 fn show_tree(
     ui: &mut Ui,
     config: &mut Config,
@@ -747,12 +766,7 @@ fn show_tree(
             let response = selectable_row(ui, &child.name, selected, Some(Icon::Folder));
             row_clicked = response.clicked();
             *row_hovered |= response.hovered();
-            open_context_menu(
-                ui,
-                &response,
-                CtxTarget::Category(child.rel.clone()),
-                menu,
-            );
+            open_context_menu(ui, &response, CtxTarget::Category(child.rel.clone()), menu);
         });
 
         if row_clicked {
@@ -788,5 +802,3 @@ fn show_tree(
     }
     action
 }
-
-

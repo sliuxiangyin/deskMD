@@ -168,10 +168,7 @@ impl DeskMDApp {
 
     fn handle_git_outcome(&mut self, outcome: GitOutcome) {
         let pulled = matches!(outcome.op, Some(GitOp::Pull) | Some(GitOp::Sync))
-            && !matches!(
-                outcome.status,
-                GitStatus::Failed | GitStatus::NotConnected
-            );
+            && !matches!(outcome.status, GitStatus::Failed | GitStatus::NotConnected);
         self.git_busy = false;
         self.git_status = outcome.status;
         if !outcome.branch.is_empty() {
@@ -766,4 +763,3 @@ impl eframe::App for DeskMDApp {
         let _ = frame;
     }
 }
-

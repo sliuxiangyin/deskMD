@@ -169,13 +169,7 @@ fn checkbox(ui: &mut Ui, checked: &mut bool, label: &str) {
             egui::StrokeKind::Inside,
         );
         if *checked {
-            icons::paint_centered(
-                ui,
-                Icon::Check,
-                box_rect.center(),
-                11.0,
-                theme::ACCENT_ON,
-            );
+            icons::paint_centered(ui, Icon::Check, box_rect.center(), 11.0, theme::ACCENT_ON);
         }
         // 标签与方框同一行、垂直居中。
         ui.label(

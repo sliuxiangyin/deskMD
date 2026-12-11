@@ -1,3 +1,7 @@
+// Release 构建使用 Windows GUI 子系统，避免启动时附带命令行窗口；
+// Debug 构建保留控制台，便于查看 tracing 日志输出。
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod app;
 mod config;
 mod git;
@@ -9,11 +13,11 @@ mod vault;
 
 use app::DeskMDApp;
 use config::Config;
+use git::GitOutcome;
 use platform::hotkey::HotKeyGuard;
 use platform::tray::TrayGuard;
 use platform::PlatformEvent;
 use search::TitleIndex;
-use git::GitOutcome;
 use state::WindowEvent;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::Duration;

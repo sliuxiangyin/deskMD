@@ -200,13 +200,18 @@ pub fn run(repo: &Path, remote: &str, branch: &str, op: GitOp) -> GitOutcome {
         return GitOutcome::new(
             GitStatus::NotConnected,
             branch.to_owned(),
-            format!("{} 不是 Git 仓库（可在设置里选择或先 git init）", repo.display()),
+            format!(
+                "{} 不是 Git 仓库（可在设置里选择或先 git init）",
+                repo.display()
+            ),
         );
     }
 
     let result: Result<String, String> = match op {
         GitOp::Refresh => Ok(String::new()),
-        GitOp::Pull => run_args(repo, &pull_args(remote, branch, false)).map(|_| "拉取完成".to_owned()),
+        GitOp::Pull => {
+            run_args(repo, &pull_args(remote, branch, false)).map(|_| "拉取完成".to_owned())
+        }
         GitOp::Push => match commit_all(repo) {
             Ok(committed) => run_args(repo, &push_args(remote, branch)).map(|_| {
                 if committed {
