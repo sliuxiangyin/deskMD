@@ -17,11 +17,17 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 eframe = "0.37.0"
 egui = "0.37.0"
 pulldown-cmark = "0.10"
+# 只用来解码内嵌的应用图标 PNG（转成 egui::IconData），不启用其它编解码器。
+image = { version = "0.25", default-features = false, features = ["png"] }
 
 tray-icon = "0.21"
 global-hotkey = "0.7"
 rfd = "0.16"
 webbrowser = "1"
+
+[build-dependencies]
+# 把 assets/icon/deskmd.ico 编进 exe 资源，资源管理器与任务栏才会显示我们的图标。
+embed-resource = "3"
 
 [dev-dependencies]
 tempfile = "3"

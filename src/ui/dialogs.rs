@@ -35,6 +35,7 @@ pub fn show_modal<T>(
     let viewport_id = egui::ViewportId::from_hash_of(key);
     let builder = egui::ViewportBuilder::default()
         .with_title("DeskMD")
+        .with_icon(crate::ui::note_window::app_icon())
         .with_decorations(false)
         .with_resizable(false)
         .with_inner_size([size.x, size.y])

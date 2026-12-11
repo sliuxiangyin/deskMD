@@ -144,4 +144,16 @@
 5. 弹窗：设置弹窗（通用 + Git 配置）、新建文件夹对话框都要跑在**独立 viewport**里（面板仅 224px 宽，`egui::Window` 会被裁死）；遮罩在面板层画并吃掉点击，复选框横向排布、字段标签独立成行。
 6. 状态接线：选中行铺色不用默认 `selection` 蓝底白字；Git 命令结果回填状态文案。
 
+## 8. 应用图标
+
+资源在 `assets/icon/`：`deskmd-1024/512/256/128/64/48/32/16.png`（透明圆角，圆角半径 22.37%）、`deskmd.ico`（256/128/64/48/32/16 六尺寸打包）、`deskmd-source-1536.png`（原始大图，改色用）、`deskmd.rc`（图标 + 版本信息）。
+
+三处接入，都指向同一张图：
+
+- **exe 文件图标**：`build.rs` 用 `embed-resource` 把 `deskmd.rc` 编进资源段。`deskmd.rc` 必须存成 **UTF-16LE（带 BOM）**，否则中文 `FileDescription` 变成乱码（rc.exe 按 ANSI 代码页读 UTF-8 文件）。
+- **窗口 / 任务栏 / Alt-Tab**：`ui::note_window::app_icon()` 解码内嵌的 `deskmd-64.png` 成 `egui::IconData`，在 `panel_viewport`、笔记窗口、模态弹窗三处 `ViewportBuilder::with_icon(...)`。
+- **托盘**：`platform::tray::make_icon()` 解码 `deskmd-32.png` 交给 `tray_icon`。
+
+`image` 依赖只开 `png` feature（`default-features = false`），仅用于这三处解码，不引入其它编解码器。
+
 

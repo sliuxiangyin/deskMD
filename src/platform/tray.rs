@@ -69,20 +69,11 @@ pub fn pump_events(event_tx: &Sender<PlatformEvent>) {
     }
 }
 
-/// 生成 16x16 的蓝色方块图标，避免依赖外部图片资源。
+/// 托盘图标：复用应用图标的 32×32 PNG，保证托盘 / 窗口 / exe 三处是同一张图。
 fn make_icon() -> Result<Icon> {
-    let (size, scale) = (16usize, 16u32);
-    let mut rgba = Vec::with_capacity(size * size * 4);
-    for y in 0..size {
-        for x in 0..size {
-            let border = x < 2 || y < 2 || x >= size - 2 || y >= size - 2;
-            let (r, g, b, a) = if border {
-                (32, 96, 180, 255)
-            } else {
-                (64, 140, 230, 255)
-            };
-            rgba.extend_from_slice(&[r, g, b, a]);
-        }
-    }
-    Icon::from_rgba(rgba, scale, scale).context("生成托盘图标失败")
+    let bytes = include_bytes!("../../assets/icon/deskmd-32.png");
+    let decoded = image::load_from_memory(bytes).context("解码内嵌托盘图标失败")?;
+    let rgba = decoded.to_rgba8();
+    let (width, height) = (rgba.width(), rgba.height());
+    Icon::from_rgba(rgba.into_raw(), width, height).context("生成托盘图标失败")
 }

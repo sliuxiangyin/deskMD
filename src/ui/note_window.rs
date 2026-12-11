@@ -8,6 +8,18 @@ use egui::viewport::{ViewportBuilder, ViewportCommand};
 use egui::{Color32, Pos2, RichText, TextEdit, TextStyle, Ui, Vec2, ViewportClass, ViewportId};
 use std::sync::mpsc::Sender;
 
+/// 内嵌的应用图标（64×64 PNG，构建时编进二进制），供各 viewport 设置窗口/任务栏图标。
+pub fn app_icon() -> egui::IconData {
+    let bytes = include_bytes!("../../assets/icon/deskmd-64.png");
+    let decoded = image::load_from_memory(bytes).expect("内嵌图标解码失败");
+    let rgba = decoded.to_rgba8();
+    egui::IconData {
+        rgba: rgba.as_raw().clone(),
+        width: rgba.width(),
+        height: rgba.height(),
+    }
+}
+
 /// 在主 viewport 的每帧调用，声明所有已打开笔记的 deferred viewport。
 pub fn show_all(
     ctx: &egui::Context,
@@ -19,6 +31,7 @@ pub fn show_all(
             let note = shared.lock().expect("note state lock poisoned");
             let mut builder = ViewportBuilder::default()
                 .with_title(format!("{} - DeskMD", note.title()))
+                .with_icon(app_icon())
                 .with_resizable(true)
                 .with_inner_size(Vec2::new(note.initial_size[0], note.initial_size[1]));
             if let Some(pos) = note.initial_pos {
@@ -254,6 +267,7 @@ fn preview(ui: &mut Ui, shared: &SharedNote) {
 pub fn panel_viewport(config: &crate::config::Config) -> ViewportBuilder {
     let mut builder = ViewportBuilder::default()
         .with_title("DeskMD")
+        .with_icon(app_icon())
         .with_decorations(false)
         .with_resizable(!config.panel.locked)
         .with_window_level(if config.panel.always_on_top {
