@@ -1,0 +1,32 @@
+[package]
+name = "deskmd"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "A lightweight Windows desktop Markdown note panel built with egui"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+directories = "6"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+eframe = "0.37.0"
+egui = "0.37.0"
+pulldown-cmark = "0.10"
+
+tray-icon = "0.21"
+global-hotkey = "0.7"
+rfd = "0.16"
+webbrowser = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 2
+strip = true
+lto = "thin"

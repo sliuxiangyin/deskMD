@@ -1,0 +1,15 @@
+# Rust 编译产物
+/target/
+
+# WorkBuddy 工作区数据
+.workbuddy/
+
+# 编辑器 / 系统文件
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# 本地配置覆盖
+config.local.*
+*.log
